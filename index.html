@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qui est là ? - Accueil</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+
+<body>
+
+  <div class="admin-top-bar">
+    <a href="login.html" class="btn-admin-link">⚙️ Espace Admin</a>
+  </div>
+
+  <main class="app-card screen-only">
+
+    <nav class="tabs-nav">
+      <button id="btn-tab-entree" type="button" onclick="showTab('entree')" class="tab-btn active">Entrée</button>
+      <button id="btn-tab-sortie" type="button" onclick="showTab('sortie')" class="tab-btn">Sortie</button>
+      <button id="btn-tab-retour" type="button" onclick="showTab('retour')" class="tab-btn">Retour</button>
+    </nav>
+
+    <section id="tab-entree" class="tab-content">
+      <h2>Nouvel Enregistrement</h2>
+
+      <form id="form-entree" onsubmit="handleEntree(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nom">Nom</label>
+            <input type="text" id="nom" name="nom" placeholder="Ex: Dupont" autocomplete="family-name" required />
+          </div>
+          <div class="form-group">
+            <label for="prenom">Prénom</label>
+            <input type="text" id="prenom" name="prenom" placeholder="Ex: Jean" autocomplete="given-name" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Adresse Email</label>
+          <input type="email" id="email" name="email" placeholder="jean.dupont@example.com" autocomplete="email"
+            required />
+        </div>
+
+        <fieldset class="form-box">
+          <legend>Objet de votre visite :</legend>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" id="motif-visite" name="motif" value="visite" onchange="toggleMotif()" required />
+              Visiter un membre du personnel
+            </label>
+            <label class="radio-label">
+              <input type="radio" id="motif-formation" name="motif" value="formation" onchange="toggleMotif()" />
+              Suivre une formation
+            </label>
+          </div>
+
+          <div id="choix-visite" class="hidden select-container">
+            <label for="visite-select">Sélectionnez la personne :</label>
+            <select id="visite-select" name="visite-select">
+              <option value="">Chargement du personnel...</option>
+            </select>
+          </div>
+
+          <div id="choix-formation" class="hidden select-container">
+            <label for="formation-select">Sélectionnez la formation du jour :</label>
+            <select id="formation-select" name="formation-select">
+              <option value="">Chargement des formations...</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <button type="submit" class="btn btn-primary">Valider et Imprimer l'Étiquette</button>
+      </form>
+    </section>
+
+    <section id="tab-sortie" class="tab-content hidden">
+      <h2 class="text-danger">Enregistrer votre Sortie</h2>
+
+      <form id="form-sortie" onsubmit="handleSortie(event)">
+        <div class="form-box">
+          <label for="id-sortie">Entrez votre ID Visiteur :</label>
+          <input type="text" id="id-sortie" name="id-sortie" placeholder="Ex: VIS-8392" autocomplete="off"
+            class="uppercase" required />
+        </div>
+
+        <button type="submit" class="btn btn-danger">Valider ma sortie</button>
+      </form>
+    </section>
+
+    <section id="tab-retour" class="tab-content hidden">
+      <h2 class="text-success">Vous revenez aujourd'hui ?</h2>
+
+      <form id="form-retour-recherche" onsubmit="handleRechercheRetour(event)">
+        <div class="form-box">
+          <label for="retour-id-email">Identifiez-vous :</label>
+          <input type="text" id="retour-id-email" name="retour-id-email"
+            placeholder="Saisissez votre ID Visiteur ou votre Email" autocomplete="username" required />
+          <button type="submit" class="btn btn-success">Rechercher mon dossier</button>
+        </div>
+      </form>
+
+      <div id="retour-confirmation" class="hidden confirmation-box">
+        <p><strong>Visiteur :</strong> <span id="retour-nom-prenom"></span></p>
+        <p><strong>Email :</strong> <span id="retour-email-confirm"></span></p>
+
+        <form id="form-retour-valider" onsubmit="handleValiderRetour(event)">
+          <label for="retour-motif-select">Nouveau motif pour cette entrée :</label>
+          <select id="retour-motif-select" name="retour-motif-select" required>
+            <option value="">Choisir la destination...</option>
+          </select>
+          <button type="submit" class="btn btn-success">Confirmer mon retour</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="badge" class="badge-print hidden">
+    <div id="badge-nom" class="badge-title">NOM Prénom</div>
+    <div id="badge-motif" class="badge-subtitle">Visite / Formation</div>
+    <div id="badge-local" class="badge-info">Local : -</div>
+
+    <div class="badge-id-box">
+      <small>ID VISITEUR</small>
+      <div id="badge-id" class="badge-id">VIS-XXXX</div>
+    </div>
+
+    <div id="badge-qrcode"></div>
+    <small class="badge-footer">À conserver durant votre visite</small>
+  </div>
+
+</body>
+
+</html>

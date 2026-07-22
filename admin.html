@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CMS Admin - Gestion des données</title>
+  <link rel="stylesheet" href="admin.css">
+  <script type="module" src="js/admin.js"></script>
+</head>
+
+<body>
+
+  <div class="admin-container">
+
+    <header class="admin-header">
+      <div class="header-top-bar">
+        <div class="header-links">
+          <a href="index.html">← Accueil Visites</a>
+          <span class="separator">|</span>
+          <a href="login.html" onclick="logoutAdmin()" class="link-logout">Se déconnecter</a>
+        </div>
+
+        <div class="header-nav-buttons">
+          <a href="visiteurs.html" class="btn-nav btn-nav-green">
+            🟢 Visiteurs présents
+          </a>
+          <a href="historique.html" class="btn-nav btn-nav-slate">
+            📜 Historique global
+          </a>
+        </div>
+      </div>
+
+      <h2>🛠️ Gestion des données</h2>
+    </header>
+
+    <nav class="admin-tabs-nav">
+      <button id="btn-tab-formations" type="button" onclick="showAdminTab('formations')" class="admin-tab-btn active">
+        Formations
+      </button>
+      <button id="btn-tab-personnel" type="button" onclick="showAdminTab('personnel')" class="admin-tab-btn">
+        Personnel
+      </button>
+    </nav>
+
+    <section id="tab-formations" class="admin-tab-content">
+
+      <form id="form-add-formation" class="admin-form form-theme-blue" onsubmit="handleAddFormation(event)">
+        <h3>➕ Ajouter une Formation</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="form-intitule">Intitulé de la formation</label>
+            <input type="text" id="form-intitule" placeholder="Ex: Excel Avancé" required>
+          </div>
+          <div class="form-group">
+            <label for="form-date">Date</label>
+            <input type="date" id="form-date" required>
+          </div>
+          <div class="form-group">
+            <label for="form-local">Local</label>
+            <input type="text" id="form-local" placeholder="Ex: Salle B202" required>
+          </div>
+          <div class="form-group">
+            <label for="form-formateur">Formateur</label>
+            <select id="form-formateur" required>
+              <option value="">Chargement des formateurs...</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-blue">Ajouter Formation</button>
+      </form>
+
+      <div class="table-wrapper">
+        <table class="admin-table table-blue">
+          <thead>
+            <tr>
+              <th>Intitulé</th>
+              <th>Date</th>
+              <th>Local</th>
+              <th>Formateur</th>
+              <th>Détails</th>
+            </tr>
+          </thead>
+          <tbody id="formations-body">
+            <tr>
+              <td colspan="5" class="text-center">Chargement des formations...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <section id="tab-personnel" class="admin-tab-content hidden">
+
+      <form id="form-add-personnel" class="admin-form form-theme-purple" onsubmit="handleAddPersonnel(event)">
+        <h3>➕ Ajouter un Membre du Personnel</h3>
+        <div class="form-grid grid-3">
+          <div class="form-group">
+            <label for="pers-fonction">Fonction</label>
+            <select id="pers-fonction" required>
+              <option value="formateur">Formateur</option>
+              <option value="administration">Administration</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pers-nom">Nom</label>
+            <input type="text" id="pers-nom" placeholder="Nom" required>
+          </div>
+          <div class="form-group">
+            <label for="pers-prenom">Prénom</label>
+            <input type="text" id="pers-prenom" placeholder="Prénom" required>
+          </div>
+          <div class="form-group">
+            <label for="pers-email">Email</label>
+            <input type="email" id="pers-email" placeholder="n.martin@cepegra.be" required>
+          </div>
+          <div class="form-group">
+            <label for="pers-tel">Téléphone interne</label>
+            <input type="text" id="pers-tel" placeholder="Ex: 202">
+          </div>
+          <div class="form-group">
+            <label for="pers-local">Local</label>
+            <input type="text" id="pers-local" placeholder="Ex: A105">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-purple">Ajouter Personnel</button>
+      </form>
+
+      <div class="table-wrapper">
+        <table class="admin-table table-purple">
+          <thead>
+            <tr>
+              <th>Fonction</th>
+              <th>Nom</th>
+              <th>Prénom</th>
+              <th>Email</th>
+              <th>Téléphone</th>
+              <th>Local</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="personnel-body">
+            <tr>
+              <td colspan="7" class="text-center">Chargement du personnel...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </div>
+
+</body>
+
+</html>

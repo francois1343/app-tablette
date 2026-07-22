@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion Administration</title>
+  <link rel="stylesheet" href="login.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+
+<body class="login-body">
+
+  <div class="login-card">
+    <div class="login-header">
+      <h2>🔐 Espace Administrateur</h2>
+      <p>Connectez-vous avec vos identifiants Admin</p>
+    </div>
+
+    <form id="form-login" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="username">Identifiant / Email</label>
+        <input type="text" id="username" placeholder="Ex: admin" required autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe</label>
+        <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+
+      <div id="login-error" class="error-message hidden">
+        Identifiants incorrects. Veuillez réessayer.
+      </div>
+
+      <button type="submit" class="btn btn-primary">Se connecter</button>
+    </form>
+
+    <div class="login-footer">
+      <a href="index.html">← Retour à l'accueil des visites</a>
+    </div>
+  </div>
+
+</body>
+
+</html>
