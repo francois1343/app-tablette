@@ -1,28 +1,31 @@
-import { WP_API_BASE, state } from './config.js';
-import { authenticateApp, requestJson } from './api.js';
+import { WP_API_BASE, state } from "./config.js";
+import { authenticateApp, requestJson } from "./api.js";
 
 /* ==========================================================================
    1. SÉCURITÉ & DÉCONNEXION
    ========================================================================== */
-if (sessionStorage.getItem('admin_logged_in') !== 'true') {
+if (sessionStorage.getItem("admin_logged_in") !== "true") {
   alert("Accès refusé ! Veuillez vous connecter.");
-  window.location.href = 'login.html';
+  window.location.href = "login.html";
 }
 
 export function logoutAdmin() {
-  sessionStorage.removeItem('admin_logged_in');
-  sessionStorage.removeItem('admin_user_name');
-  window.location.href = 'login.html';
+  sessionStorage.removeItem("admin_logged_in");
+  sessionStorage.removeItem("admin_user_name");
+  window.location.href = "login.html";
 }
 window.logoutAdmin = logoutAdmin;
 
 /* ==========================================================================
    2. INITIALISATION
    ========================================================================== */
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener("DOMContentLoaded", async () => {
   console.log("🔄 Initialisation de l'admin...");
   await authenticateApp();
-  console.log("🔑 Token JWT disponible :", state.jwtToken ? "Oui" : "NON (Attention !)");
+  console.log(
+    "🔑 Token JWT disponible :",
+    state.jwtToken ? "Oui" : "NON (Attention !)",
+  );
   await loadAdminData();
 });
 
@@ -39,15 +42,19 @@ async function loadAdminData() {
    3. GESTION DES ONGLETS ADMIN
    ========================================================================== */
 export function showAdminTab(tabName) {
-  document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
-  document.querySelectorAll('.admin-tab-btn').forEach(btn => btn.classList.remove('active'));
+  document
+    .querySelectorAll(".admin-tab-content")
+    .forEach((el) => el.classList.add("hidden"));
+  document
+    .querySelectorAll(".admin-tab-btn")
+    .forEach((btn) => btn.classList.remove("active"));
 
   const activeTab = document.getElementById(`tab-${tabName}`);
   const activeBtn = document.getElementById(`btn-tab-${tabName}`);
 
   if (activeTab && activeBtn) {
-    activeTab.classList.remove('hidden');
-    activeBtn.classList.add('active');
+    activeTab.classList.remove("hidden");
+    activeBtn.classList.add("active");
   }
 }
 window.showAdminTab = showAdminTab;
@@ -56,11 +63,13 @@ window.showAdminTab = showAdminTab;
    4. CHARGEMENT & AFFICHAGE DU PERSONNEL
    ========================================================================== */
 async function fetchAndPopulatePersonnel() {
-  const tbody = document.getElementById('personnel-body');
-  const selectFormateur = document.getElementById('form-formateur');
+  const tbody = document.getElementById("personnel-body");
+  const selectFormateur = document.getElementById("form-formateur");
 
   if (!tbody) {
-    console.error("❌ Élément HTML '#personnel-body' introuvable dans admin.html !");
+    console.error(
+      "❌ Élément HTML '#personnel-body' introuvable dans admin.html !",
+    );
     return;
   }
 
@@ -78,15 +87,17 @@ async function fetchAndPopulatePersonnel() {
 
     // A. Remplir le select "Formateur" s'il existe
     if (selectFormateur) {
-      selectFormateur.innerHTML = '<option value="">Sélectionner un formateur</option>';
-      state.personnelData.forEach(p => {
+      selectFormateur.innerHTML =
+        '<option value="">Sélectionner un formateur</option>';
+      state.personnelData.forEach((p) => {
         const acf = p.acf || {};
-        const nom = acf['personnel-nom'] || acf.nom || p.title?.rendered || 'Inconnu';
-        const prenom = acf['personnel-prenom'] || acf.prenom || '';
-        const fonction = (acf.fonction || '').toLowerCase();
+        const nom =
+          acf["personnel-nom"] || acf.nom || p.title?.rendered || "Inconnu";
+        const prenom = acf["personnel-prenom"] || acf.prenom || "";
+        const fonction = (acf.fonction || "").toLowerCase();
 
-        if (fonction.includes('formateur') || fonction === '') {
-          const opt = document.createElement('option');
+        if (fonction.includes("formateur") || fonction === "") {
+          const opt = document.createElement("option");
           opt.value = p.id;
           opt.textContent = `${nom} ${prenom}`.trim();
           selectFormateur.appendChild(opt);
@@ -97,21 +108,28 @@ async function fetchAndPopulatePersonnel() {
     }
 
     // B. Remplir le tableau du personnel
-    if (!Array.isArray(state.personnelData) || state.personnelData.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center">Aucun membre du personnel trouvé.</td></tr>';
+    if (
+      !Array.isArray(state.personnelData) ||
+      state.personnelData.length === 0
+    ) {
+      tbody.innerHTML =
+        '<tr><td colspan="7" class="text-center">Aucun membre du personnel trouvé.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = state.personnelData.map(p => {
-      const acf = p.acf || {};
-      const fonctionVal = acf.fonction || 'Administration';
-      const nomVal = acf['personnel-nom'] || acf.nom || p.title?.rendered || '';
-      const prenomVal = acf['personnel-prenom'] || acf.prenom || '';
-      const emailVal = acf['personnel-e-mail'] || acf.email || acf['visiteur-e-mail'] || '';
-      const telVal = acf.tel_interne || acf.telephone || acf.tel || '';
-      const localVal = acf['personnel-local'] || acf.local || '';
+    tbody.innerHTML = state.personnelData
+      .map((p) => {
+        const acf = p.acf || {};
+        const fonctionVal = acf.fonction || "Administration";
+        const nomVal =
+          acf["personnel-nom"] || acf.nom || p.title?.rendered || "";
+        const prenomVal = acf["personnel-prenom"] || acf.prenom || "";
+        const emailVal =
+          acf["personnel-e-mail"] || acf.email || acf["visiteur-e-mail"] || "";
+        const telVal = acf.tel_interne || acf.telephone || acf.tel || "";
+        const localVal = acf["personnel-local"] || acf.local || "";
 
-      return `
+        return `
         <tr data-id="${p.id}">
           <td contenteditable="false" data-field="fonction">${fonctionVal}</td>
           <td contenteditable="false" data-field="personnel-nom">${nomVal}</td>
@@ -125,11 +143,12 @@ async function fetchAndPopulatePersonnel() {
           </td>
         </tr>
       `;
-    }).join('');
-
+      })
+      .join("");
   } catch (err) {
     console.error("❌ Erreur dans fetchAndPopulatePersonnel:", err);
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger">Erreur de chargement du personnel. Regardez la console (F12).</td></tr>';
+    tbody.innerHTML =
+      '<tr><td colspan="7" class="text-center text-danger">Erreur de chargement du personnel. Regardez la console (F12).</td></tr>';
   }
 }
 
@@ -137,10 +156,12 @@ async function fetchAndPopulatePersonnel() {
    5. CHARGEMENT & AFFICHAGE DES FORMATIONS
    ========================================================================== */
 async function fetchAndPopulateFormations() {
-  const tbody = document.getElementById('formations-body');
+  const tbody = document.getElementById("formations-body");
 
   if (!tbody) {
-    console.error("❌ Élément HTML '#formations-body' introuvable dans admin.html !");
+    console.error(
+      "❌ Élément HTML '#formations-body' introuvable dans admin.html !",
+    );
     return;
   }
 
@@ -157,40 +178,54 @@ async function fetchAndPopulateFormations() {
     state.formationsData = await res.json();
     console.log("📚 Formations récupérées :", state.formationsData);
 
-    if (!Array.isArray(state.formationsData) || state.formationsData.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" class="text-center">Aucune formation trouvée.</td></tr>';
+    if (
+      !Array.isArray(state.formationsData) ||
+      state.formationsData.length === 0
+    ) {
+      tbody.innerHTML =
+        '<tr><td colspan="5" class="text-center">Aucune formation trouvée.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = state.formationsData.map(f => {
-      const acf = f.acf || {};
-      const dateVal = acf.date_formation || acf.date || '-';
-      const localVal = acf.local_formation || acf.local || '-';
+    tbody.innerHTML = state.formationsData
+      .map((f) => {
+        const acf = f.acf || {};
+        const dateVal = acf.date_formation || acf.date || "-";
+        const localVal = acf.local_formation || acf.local || "-";
 
-      let formateurNom = '-';
-      let rawFormateur = acf.formateur;
+        let formateurNom = "-";
+        let rawFormateur = acf.formateur;
 
-      if (Array.isArray(rawFormateur) && rawFormateur.length > 0) {
-        rawFormateur = rawFormateur[0];
-      }
-
-      if (typeof rawFormateur === 'object' && rawFormateur !== null) {
-        formateurNom = rawFormateur.post_title ||
-          `${rawFormateur.acf?.['personnel-nom'] || rawFormateur.acf?.nom || ''} ${rawFormateur.acf?.['personnel-prenom'] || rawFormateur.acf?.prenom || ''}`.trim() ||
-          '-';
-      }
-      else if (rawFormateur && state.personnelData) {
-        const formateurObj = state.personnelData.find(p => p.id == rawFormateur);
-        if (formateurObj) {
-          const nom = formateurObj.acf?.['personnel-nom'] || formateurObj.acf?.nom || formateurObj.title?.rendered || '';
-          const prenom = formateurObj.acf?.['personnel-prenom'] || formateurObj.acf?.prenom || '';
-          formateurNom = `${nom} ${prenom}`.trim();
+        if (Array.isArray(rawFormateur) && rawFormateur.length > 0) {
+          rawFormateur = rawFormateur[0];
         }
-      }
 
-      return `
+        if (typeof rawFormateur === "object" && rawFormateur !== null) {
+          formateurNom =
+            rawFormateur.post_title ||
+            `${rawFormateur.acf?.["personnel-nom"] || rawFormateur.acf?.nom || ""} ${rawFormateur.acf?.["personnel-prenom"] || rawFormateur.acf?.prenom || ""}`.trim() ||
+            "-";
+        } else if (rawFormateur && state.personnelData) {
+          const formateurObj = state.personnelData.find(
+            (p) => p.id == rawFormateur,
+          );
+          if (formateurObj) {
+            const nom =
+              formateurObj.acf?.["personnel-nom"] ||
+              formateurObj.acf?.nom ||
+              formateurObj.title?.rendered ||
+              "";
+            const prenom =
+              formateurObj.acf?.["personnel-prenom"] ||
+              formateurObj.acf?.prenom ||
+              "";
+            formateurNom = `${nom} ${prenom}`.trim();
+          }
+        }
+
+        return `
         <tr data-id="${f.id}">
-          <td contenteditable="false" data-field="intitule">${f.title?.rendered || ''}</td>
+          <td contenteditable="false" data-field="intitule">${f.title?.rendered || ""}</td>
           <td contenteditable="false" data-field="date_formation">${dateVal}</td>
           <td contenteditable="false" data-field="local_formation">${localVal}</td>
           <td>${formateurNom}</td>
@@ -200,11 +235,12 @@ async function fetchAndPopulateFormations() {
           </td>
         </tr>
       `;
-    }).join('');
-
+      })
+      .join("");
   } catch (err) {
     console.error("❌ Erreur dans fetchAndPopulateFormations:", err);
-    tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Erreur de chargement des formations. Regardez la console (F12).</td></tr>';
+    tbody.innerHTML =
+      '<tr><td colspan="5" class="text-center text-danger">Erreur de chargement des formations. Regardez la console (F12).</td></tr>';
   }
 }
 
@@ -214,31 +250,32 @@ async function fetchAndPopulateFormations() {
 export async function handleAddFormation(event) {
   event.preventDefault();
 
-  const intitule = document.getElementById('form-intitule').value.trim();
-  const date = document.getElementById('form-date').value;
-  const local = document.getElementById('form-local').value.trim();
-  const formateurId = document.getElementById('form-formateur').value;
+  const intitule = document.getElementById("form-intitule").value.trim();
+  const date = document.getElementById("form-date").value;
+  const local = document.getElementById("form-local").value.trim();
+  const formateurId = document.getElementById("form-formateur").value;
 
   try {
     const res = await requestJson(`${WP_API_BASE}/formation`, {
-      method: 'POST',
+      method: "POST",
       body: {
         title: intitule,
-        status: 'publish',
+        status: "publish",
         acf: {
           date_formation: date,
           formateur: formateurId ? [parseInt(formateurId)] : [],
-          local_formation: local
-        }
-      })
+          local_formation: local,
+        },
+      },
+      includeAuth: true,
+      contentType: "application/json",
     });
 
-    if (!res.ok) throw new Error('Erreur lors de la création de la formation');
+    if (!res.ok) throw new Error("Erreur lors de la création de la formation");
 
-    alert('Formation ajoutée avec succès !');
-    document.getElementById('form-add-formation').reset();
+    alert("Formation ajoutée avec succès !");
+    document.getElementById("form-add-formation").reset();
     await loadAdminData();
-
   } catch (err) {
     console.error(err);
     alert("Impossible d'ajouter la formation.");
@@ -252,40 +289,37 @@ window.handleAddFormation = handleAddFormation;
 export async function handleAddPersonnel(event) {
   event.preventDefault();
 
-  const fonction = document.getElementById('pers-fonction').value;
-  const nom = document.getElementById('pers-nom').value.trim();
-  const prenom = document.getElementById('pers-prenom').value.trim();
-  const email = document.getElementById('pers-email').value.trim();
-  const tel = document.getElementById('pers-tel').value.trim();
-  const local = document.getElementById('pers-local').value.trim();
+  const fonction = document.getElementById("pers-fonction").value;
+  const nom = document.getElementById("pers-nom").value.trim();
+  const prenom = document.getElementById("pers-prenom").value.trim();
+  const email = document.getElementById("pers-email").value.trim();
+  const tel = document.getElementById("pers-tel").value.trim();
+  const local = document.getElementById("pers-local").value.trim();
 
   try {
-    const res = await fetch(`${WP_API_BASE}/personnels`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.jwtToken}`
-      },
-      body: JSON.stringify({
+    const res = await requestJson(`${WP_API_BASE}/personnels`, {
+      method: "POST",
+      body: {
         title: `${nom} ${prenom}`.trim(),
-        status: 'publish',
+        status: "publish",
         acf: {
-          "fonction": fonction,
+          fonction: fonction,
           "personnel-nom": nom,
           "personnel-prenom": prenom,
           "personnel-e-mail": email,
-          "tel_interne": tel,
-          "personnel-local": local
-        }
-      })
+          tel_interne: tel,
+          "personnel-local": local,
+        },
+      },
+      includeAuth: true,
+      contentType: "application/json",
     });
 
-    if (!res.ok) throw new Error('Erreur création personnel');
+    if (!res.ok) throw new Error("Erreur création personnel");
 
-    alert('Membre du personnel ajouté avec succès !');
-    document.getElementById('form-add-personnel').reset();
+    alert("Membre du personnel ajouté avec succès !");
+    document.getElementById("form-add-personnel").reset();
     await loadAdminData();
-
   } catch (err) {
     console.error(err);
     alert("Impossible d'ajouter le membre du personnel.");
@@ -301,7 +335,7 @@ export function editRow(btn) {
   const editableCells = row.querySelectorAll("td[contenteditable]");
   const isEditing = row.classList.toggle("editing");
 
-  editableCells.forEach(td => {
+  editableCells.forEach((td) => {
     td.contentEditable = isEditing ? "true" : "false";
   });
 
@@ -309,11 +343,11 @@ export function editRow(btn) {
 
   if (!isEditing) {
     const id = row.dataset.id;
-    const isPersonnel = row.closest('tbody').id === 'personnel-body';
-    const endpoint = isPersonnel ? 'personnels' : 'formation';
+    const isPersonnel = row.closest("tbody").id === "personnel-body";
+    const endpoint = isPersonnel ? "personnels" : "formation";
 
     const updatedData = {};
-    editableCells.forEach(td => {
+    editableCells.forEach((td) => {
       const field = td.dataset.field;
       if (field) updatedData[field] = td.textContent.trim();
     });
@@ -326,28 +360,25 @@ window.editRow = editRow;
 async function updateItem(id, endpoint, data) {
   try {
     const bodyObj = { acf: data };
-    const nom = data['personnel-nom'] || data.nom || '';
-    const prenom = data['personnel-prenom'] || data.prenom || '';
+    const nom = data["personnel-nom"] || data.nom || "";
+    const prenom = data["personnel-prenom"] || data.prenom || "";
 
     if (nom || data.intitule) {
       bodyObj.title = data.intitule || `${nom} ${prenom}`.trim();
     }
 
-    const res = await fetch(`${WP_API_BASE}/${endpoint}/${id}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.jwtToken}`
-      },
-      body: JSON.stringify(bodyObj)
+    const res = await requestJson(`${WP_API_BASE}/${endpoint}/${id}`, {
+      method: "POST",
+      body: bodyObj,
+      includeAuth: true,
+      contentType: "application/json",
     });
 
-    if (!res.ok) throw new Error('Échec mise à jour');
-    console.log('Mise à jour réussie !');
-
+    if (!res.ok) throw new Error("Échec mise à jour");
+    console.log("Mise à jour réussie !");
   } catch (err) {
     console.error(err);
-    alert('Erreur lors de la mise à jour.');
+    alert("Erreur lors de la mise à jour.");
   }
 }
 
@@ -355,18 +386,18 @@ export async function deleteItem(id, endpoint) {
   if (!confirm("Voulez-vous vraiment supprimer cet élément ?")) return;
 
   try {
-    const res = await fetch(`${WP_API_BASE}/${endpoint}/${id}?force=true`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${state.jwtToken}`
-      }
-    });
+    const res = await requestJson(
+      `${WP_API_BASE}/${endpoint}/${id}?force=true`,
+      {
+        method: "DELETE",
+        includeAuth: true,
+      },
+    );
 
-    if (!res.ok) throw new Error('Erreur lors de la suppression');
+    if (!res.ok) throw new Error("Erreur lors de la suppression");
 
-    alert('Élément supprimé !');
+    alert("Élément supprimé !");
     await loadAdminData();
-
   } catch (err) {
     console.error(err);
     alert("Impossible de supprimer cet élément.");
