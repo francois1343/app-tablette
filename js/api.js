@@ -1,5 +1,8 @@
 import { WP_API_BASE, WP_AUTH_URL, WP_USER, WP_PASS, state } from "./config.js";
 
+/**
+ * Prépare les en-têtes HTTP (avec nettoyage du Token JWT)
+ */
 export function getAuthHeaders({
   includeAuth = false,
   contentType = null,
@@ -10,13 +13,17 @@ export function getAuthHeaders({
     headers["Content-Type"] = contentType;
   }
 
+  // .trim() supprime les espaces et sauts de ligne parasites
   if (includeAuth && state.jwtToken) {
-    headers["Authorization"] = `Bearer ${state.jwtToken}`;
+    headers["Authorization"] = `Bearer ${state.jwtToken.trim()}`;
   }
 
   return headers;
 }
 
+/**
+ * Effectue les requêtes HTTP JSON vers l'API WordPress
+ */
 export async function requestJson(
   url,
   { method = "GET", body = null, includeAuth = false, contentType = null } = {},
@@ -30,7 +37,9 @@ export async function requestJson(
 
   let res = await fetch(url, options);
 
-  if (includeAuth && res.status === 403 && state.jwtToken) {
+  // La bascule de secours sans token ne doit s'appliquer QU'EN LECTURE (GET)
+  // Sur un POST, retenter sans token déclenche systématiquement une erreur 401
+  if (method === "GET" && includeAuth && res.status === 403 && state.jwtToken) {
     const errText = await res.text().catch(() => "");
     if (
       errText.includes("jwt_auth_bad_config") ||
@@ -60,7 +69,8 @@ export async function authenticateApp() {
     });
     const data = await res.json();
     if (data.token) {
-      state.jwtToken = data.token;
+      // Nettoyage impératif du jeton à la réception
+      state.jwtToken = data.token.trim();
       console.log("✅ Authentification JWT réussie !");
     } else {
       console.error("❌ Erreur authentification JWT:", data);
@@ -106,18 +116,25 @@ export async function createVisiteur(nom, prenom, email, idVisiteur) {
     "visiteur-e-mail": email,
     id_visiteur: idVisiteur,
   };
+
   const res = await requestJson(`${WP_API_BASE}/visiteurs`, {
     method: "POST",
     body: {
-      title: `${prenom} ${nom}`,
+      title: `${prenom} ${nom}`.trim(),
       status: "publish",
       acf: fieldsData,
-      fields: fieldsData,
     },
     includeAuth: true,
     contentType: "application/json",
   });
-  if (!res.ok) throw new Error("Échec de la création du visiteur");
+
+  if (!res.ok) {
+    // Affiche la réponse exacte de WP dans la console pour un débogage précis
+    const errDetails = await res.json().catch(() => ({}));
+    console.error("❌ Détails du refus WordPress (Visiteur) :", errDetails);
+    throw new Error(`Échec de la création du visiteur (${res.status})`);
+  }
+
   return await res.json();
 }
 
@@ -132,23 +149,51 @@ export async function createMouvement(
   hoteId = null,
   formationId = null,
 ) {
+  // Conversion des identifiants en nombres et correction de la clé 'hote_visite'
+  const acfPayload = {
+    type_mouvement: typeMouvement,
+    visiteur_associe: visiteurId ? Number(visiteurId) : null,
+    motif: motif || "",
+    hote_visite: hoteId ? Number(hoteId) : null, // Clé sans accent
+    formation_suivie: formationId ? Number(formationId) : null,
+  };
+
   const res = await requestJson(`${WP_API_BASE}/mouvement`, {
     method: "POST",
     body: {
       title: title,
       status: "publish",
-      acf: {
-        type_mouvement: typeMouvement,
-        visiteur_associe: visiteurId,
-        motif: motif,
-        hôte_visite: hoteId,
-        formation_suivie: formationId,
-      },
+      acf: acfPayload,
     },
     includeAuth: true,
     contentType: "application/json",
   });
-  if (!res.ok) throw new Error("Échec de la création du mouvement");
+
+  if (!res.ok) {
+    // Affiche la réponse exacte de WP dans la console pour un débogage précis
+    const errDetails = await res.json().catch(() => ({}));
+    console.error("❌ Détails du refus WordPress (Mouvement) :", errDetails);
+    throw new Error(`Échec de la création du mouvement (${res.status})`);
+  }
+
+  return await res.json();
+}
+
+/**
+ * Récupère la liste complète des visiteurs (pour visiteurs.html / historique.html)
+ */
+export async function fetchAllVisiteurs() {
+  const res = await requestJson(`${WP_API_BASE}/visiteurs?per_page=100`);
+  if (!res.ok) throw new Error("Erreur chargement des visiteurs");
+  return await res.json();
+}
+
+/**
+ * Récupère la liste complète des mouvements (pour visiteurs.html / historique.html)
+ */
+export async function fetchAllMouvements() {
+  const res = await requestJson(`${WP_API_BASE}/mouvement?per_page=100`);
+  if (!res.ok) throw new Error("Erreur chargement des mouvements");
   return await res.json();
 }
 
@@ -158,13 +203,11 @@ export async function createMouvement(
 export async function searchVisiteur(query) {
   const cleanQuery = query.trim().toLowerCase();
   try {
-    // 1. On récupère les visiteurs récents
     const res = await requestJson(`${WP_API_BASE}/visiteurs?per_page=100`);
     if (!res.ok)
       throw new Error("Erreur lors de la récupération des visiteurs");
     const visitors = await res.json();
 
-    // 2. On filtre directement dans les champs ACF côté JS
     const match = visitors.filter((v) => {
       const idVisiteur = (v.acf?.["id_visiteur"] || "").toLowerCase();
       const email = (

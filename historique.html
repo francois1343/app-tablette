@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Historique global - Administration</title>
+    <link rel="stylesheet" href="admin.css" />
+    <script type="module" src="js/historique.js"></script>
+  </head>
+
+  <body>
+    <div class="admin-container">
+      <header class="admin-header">
+        <div class="header-top-bar">
+          <div class="header-links">
+            <a href="admin.html">← Retour à l'administration</a>
+            <span class="separator">|</span>
+            <a href="login.html" onclick="logoutAdmin()" class="link-logout"
+              >Se déconnecter</a
+            >
+          </div>
+
+          <div class="header-nav-buttons">
+            <a href="visiteurs.html" class="btn-nav btn-nav-green">
+              🟢 Visiteurs présents
+            </a>
+          </div>
+        </div>
+
+        <h2>📜 Historique global des mouvements</h2>
+      </header>
+
+      <div class="admin-form form-theme-blue">
+        <div class="form-group">
+          <label for="historique-filtre">Filtrer par nom de visiteur</label>
+          <input type="text" id="historique-filtre" placeholder="Ex: Dupont" />
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="admin-table table-blue">
+          <thead>
+            <tr>
+              <th>Date / Heure</th>
+              <th>Type</th>
+              <th>Visiteur</th>
+              <th>Détails</th>
+            </tr>
+          </thead>
+          <tbody id="historique-body">
+            <tr>
+              <td colspan="4" class="text-center">
+                Chargement de l'historique...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>
