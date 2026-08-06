@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visiteurs présents - Administration</title>
+    <link rel="stylesheet" href="admin.css" />
+    <script type="module" src="js/visiteurs.js"></script>
+  </head>
+
+  <body>
+    <div class="admin-container">
+      <header class="admin-header">
+        <div class="header-top-bar">
+          <div class="header-links">
+            <a href="admin.html">← Retour à l'administration</a>
+            <span class="separator">|</span>
+            <a href="login.html" onclick="logoutAdmin()" class="link-logout"
+              >Se déconnecter</a
+            >
+          </div>
+
+          <div class="header-nav-buttons">
+            <a href="historique.html" class="btn-nav btn-nav-slate">
+              📜 Historique global
+            </a>
+          </div>
+        </div>
+
+        <h2>🟢 Visiteurs présents</h2>
+      </header>
+
+      <div class="table-wrapper">
+        <table class="admin-table table-blue">
+          <thead>
+            <tr>
+              <th>ID Visiteur</th>
+              <th>Nom</th>
+              <th>Prénom</th>
+              <th>Email</th>
+              <th>Motif</th>
+              <th>Local</th>
+              <th>Heure d'entrée</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="visiteurs-body">
+            <tr>
+              <td colspan="8" class="text-center">
+                Chargement des visiteurs présents...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>
