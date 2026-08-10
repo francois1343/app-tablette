@@ -230,7 +230,9 @@ export async function handleAddFormation(event) {
           formateur: formateurId ? [parseInt(formateurId)] : [],
           local_formation: local
         }
-      })
+      },
+      includeAuth: true,
+      contentType: 'application/json'
     });
 
     if (!res.ok) throw new Error('Erreur lors de la création de la formation');
@@ -260,13 +262,9 @@ export async function handleAddPersonnel(event) {
   const local = document.getElementById('pers-local').value.trim();
 
   try {
-    const res = await fetch(`${WP_API_BASE}/personnels`, {
+    const res = await requestJson(`${WP_API_BASE}/personnels`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.jwtToken}`
-      },
-      body: JSON.stringify({
+      body: {
         title: `${nom} ${prenom}`.trim(),
         status: 'publish',
         acf: {
@@ -277,8 +275,11 @@ export async function handleAddPersonnel(event) {
           "tel_interne": tel,
           "personnel-local": local
         }
-      })
+      },
+      includeAuth: true,
+      contentType: 'application/json'
     });
+
 
     if (!res.ok) throw new Error('Erreur création personnel');
 
@@ -333,13 +334,11 @@ async function updateItem(id, endpoint, data) {
       bodyObj.title = data.intitule || `${nom} ${prenom}`.trim();
     }
 
-    const res = await fetch(`${WP_API_BASE}/${endpoint}/${id}`, {
+    const res = await requestJson(`${WP_API_BASE}/${endpoint}/${id}`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${state.jwtToken}`
-      },
-      body: JSON.stringify(bodyObj)
+      body: bodyObj,
+      includeAuth: true,
+      contentType: 'application/json'
     });
 
     if (!res.ok) throw new Error('Échec mise à jour');
@@ -355,11 +354,9 @@ export async function deleteItem(id, endpoint) {
   if (!confirm("Voulez-vous vraiment supprimer cet élément ?")) return;
 
   try {
-    const res = await fetch(`${WP_API_BASE}/${endpoint}/${id}?force=true`, {
+    const res = await requestJson(`${WP_API_BASE}/${endpoint}/${id}?force=true`, {
       method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${state.jwtToken}`
-      }
+      includeAuth: true
     });
 
     if (!res.ok) throw new Error('Erreur lors de la suppression');

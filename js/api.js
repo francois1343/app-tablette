@@ -85,6 +85,30 @@ export async function fetchFormations() {
 }
 
 /**
+ * Récupère tous les visiteurs
+ */
+export async function fetchAllVisiteurs() {
+  const res = await requestJson(`${WP_API_BASE}/visiteurs?per_page=100`, {
+    includeAuth: true,
+    contentType: 'application/json',
+  });
+  if (!res.ok) throw new Error('Erreur chargement visiteurs');
+  return await res.json();
+}
+
+/**
+ * Récupère tous les mouvements
+ */
+export async function fetchAllMouvements() {
+  const res = await requestJson(`${WP_API_BASE}/mouvement?per_page=100`, {
+    includeAuth: true,
+    contentType: 'application/json',
+  });
+  if (!res.ok) throw new Error('Erreur chargement mouvements');
+  return await res.json();
+}
+
+/**
  * Crée un nouveau visiteur dans WordPress
  */
 export async function createVisiteur(nom, prenom, email, idVisiteur) {
@@ -122,7 +146,7 @@ export async function createMouvement(title, typeMouvement, visiteurId, motif = 
         type_mouvement: typeMouvement,
         visiteur_associe: visiteurId,
         motif: motif,
-        hôte_visite: hoteId,
+        hote_visite: hoteId,
         formation_suivie: formationId
       }
     },
